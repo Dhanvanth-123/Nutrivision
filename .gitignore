@@ -1,6 +1,7 @@
 # Dependencies
 node_modules/
 .next/
+.next/standalone/
 dist/
 build/
 
@@ -8,6 +9,7 @@ build/
 .env
 .env.local
 .env.production
+.env.development.local
 
 # Database
 *.db
