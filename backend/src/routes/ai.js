@@ -19,7 +19,7 @@ router.post('/parse-food', authMiddleware, async (req, res) => {
       const response = await axios.post(
         'https://api.anthropic.com/v1/messages',
         {
-          model: 'claude-sonnet-4-5',
+          model: 'claude-3-5-sonnet-latest',
           max_tokens: 1024,
           system: `You are a nutrition expert. Parse the meal description and return ONLY a valid JSON array. 
 Each item must have: { "name": string, "calories": number, "protein_g": number, "carbs_g": number, "fat_g": number, "fiber_g": number, "serving_size": string, "meal_type": "BREAKFAST"|"LUNCH"|"DINNER"|"SNACK" }.
@@ -131,7 +131,7 @@ Be concise, warm, and specific. Never recommend medical treatment.`;
       const response = await axios.post(
         'https://api.anthropic.com/v1/messages',
         {
-          model: 'claude-sonnet-4-5',
+          model: 'claude-3-5-sonnet-latest',
           max_tokens: 512,
           system: systemPrompt,
           messages
