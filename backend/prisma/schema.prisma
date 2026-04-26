@@ -1,0 +1,90 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Users {
+  user_id      Int            @id @default(autoincrement())
+  email        String         @unique
+  password     String
+  name         String
+  age          Int
+  gender       String
+  weight       Float
+  height       Float
+  role         Role           @default(USER) // Parent/Child/Eldery for family mode
+  family_id    Int?
+  created_at   DateTime       @default(now())
+  Meal_Logs    Meal_Logs[]
+  Health_Risk  Health_Risk[]
+  Water_Log    Water_Log[]
+}
+
+enum Role {
+  USER
+  PARENT
+  CHILD
+  ELDERLY
+}
+
+model Categories {
+  category_id   Int          @id @default(autoincrement())
+  category_name String       @unique
+  Food_Items    Food_Items[]
+}
+
+model Food_Items {
+  food_id     Int         @id @default(autoincrement())
+  food_name   String      @unique
+  category_id Int
+  category    Categories  @relation(fields: [category_id], references: [category_id])
+  nutrition   Nutrition?
+  Meal_Logs   Meal_Logs[]
+}
+
+model Nutrition {
+  nutrition_id Int        @id @default(autoincrement())
+  food_id      Int        @unique
+  food         Food_Items @relation(fields: [food_id], references: [food_id], onDelete: Cascade)
+  calories     Float
+  protein      Float
+  carbs        Float
+  fat          Float
+  sugar        Float
+  fiber        Float
+}
+
+model Meal_Logs {
+  log_id    Int        @id @default(autoincrement())
+  user_id   Int
+  user      Users      @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  food_id   Int
+  food      Food_Items @relation(fields: [food_id], references: [food_id])
+  meal_type String     // BREAKFAST, LUNCH, DINNER, SNACK
+  quantity  Float      // e.g. 1.5 portions
+  log_date  DateTime   @default(now()) @db.Date
+  log_time  DateTime   @default(now()) @db.Time
+}
+
+model Water_Log {
+  id         Int        @id @default(autoincrement())
+  user_id    Int
+  user       Users      @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  amount_ml  Int
+  timestamp  DateTime   @default(now())
+}
+
+model Health_Risk {
+  risk_id      Int      @id @default(autoincrement())
+  user_id      Int
+  user         Users    @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  risk_type    String   // OBESITY, DIABETES, DEFICIENCY
+  risk_level   String   // LOW, MEDIUM, HIGH
+  description  String
+  generated_on DateTime @default(now())
+}
